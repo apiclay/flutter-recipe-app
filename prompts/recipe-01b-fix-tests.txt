@@ -1,0 +1,6 @@
+I applied your exact files. flutter analyze passed, but both widget tests failed. Please return the COMPLETE corrected test/widget_test.dart, preserving both meaningful tests and the real UI behavior. Do not change the app to make tests pass.
+
+1. Line 13 expected findsNWidgets(3) RecipeCard widgets but found 1. A lazy scrolling list does not build every offscreen card, so verify the actual UI through scrolling/search rather than assuming all cards are mounted.
+2. Line 57 expected the exact text "Let's cook!" but found none. Inspect the text and behavior in your own app code, including apostrophe differences and any delayed snack-bar/scroll behavior. Use the actual labels and make taps visible.
+
+Do not hide warnings or weaken the search/detail assertions.

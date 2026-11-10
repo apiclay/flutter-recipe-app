@@ -1,0 +1,178 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:recipe_app/main.dart';
+
+void main() {
+  testWidgets('Search filters recipes and shows empty state',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const PantryApp());
+
+    final search = find.byKey(const Key('recipeSearch'));
+
+    // Verify the real home screen and sample-data disclosure.
+    expect(find.byType(HomePage), findsOneWidget);
+    expect(search, findsOneWidget);
+    expect(find.text('Explore recipes  (3)'), findsOneWidget);
+
+    // Only visible cards may be mounted in a lazy list.
+    // Search for each recipe instead of counting offscreen cards.
+    await tester.ensureVisible(search);
+    await tester.enterText(search, 'avocado');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Explore recipes  (1)'), findsOneWidget);
+    expect(find.byType(RecipeCard), findsOneWidget);
+    expect(
+      find.widgetWithText(RecipeCard, 'Avocado Toast'),
+      findsOneWidget,
+    );
+    expect(
+      find.widgetWithText(RecipeCard, 'Creamy Tomato Pasta'),
+      findsNothing,
+    );
+
+    // Ingredient search must work, not just title search.
+    await tester.enterText(search, 'chickpeas');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Explore recipes  (1)'), findsOneWidget);
+    expect(
+      find.widgetWithText(RecipeCard, 'Rainbow Veggie Bowl'),
+      findsOneWidget,
+    );
+    expect(
+      find.widgetWithText(RecipeCard, 'Avocado Toast'),
+      findsNothing,
+    );
+
+    // An unmatched search must show the real empty state.
+    await tester.enterText(search, 'unicorn');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Explore recipes  (0)'), findsOneWidget);
+    expect(find.byType(RecipeCard), findsNothing);
+    expect(
+      find.text('No recipes found. Try another ingredient.'),
+      findsOneWidget,
+    );
+
+    // Confirm that clearing the query restores all results.
+    await tester.enterText(search, '');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Explore recipes  (3)'), findsOneWidget);
+
+    // Scroll to the sample-data disclosure.
+    final disclosure = find.text(
+      'Sample data — API not connected',
+      skipOffstage: false,
+    );
+
+    await tester.scrollUntilVisible(
+      disclosure,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Sample data — API not connected'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Opens recipe and reads ingredients and steps',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const PantryApp());
+
+    // Search first to make the intended recipe card visible.
+    final search = find.byKey(const Key('recipeSearch'));
+
+    await tester.ensureVisible(search);
+    await tester.enterText(search, 'Creamy Tomato Pasta');
+    await tester.pumpAndSettle();
+
+    final recipeCard = find.byKey(
+      const Key('recipe_Creamy Tomato Pasta'),
+    );
+
+    expect(recipeCard, findsOneWidget);
+    expect(
+      find.widgetWithText(RecipeCard, 'Creamy Tomato Pasta'),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(recipeCard);
+    await tester.pumpAndSettle();
+
+    await tester.tap(recipeCard);
+    await tester.pumpAndSettle();
+
+    // Confirm navigation and the exact recipe identity.
+    expect(find.byType(DetailPage), findsOneWidget);
+    expect(find.text('Recipe details'), findsOneWidget);
+    expect(find.text('Creamy Tomato Pasta'), findsOneWidget);
+    expect(find.text('Ingredients'), findsOneWidget);
+
+    // Verify real ingredient data.
+    expect(find.text('200g pasta'), findsOneWidget);
+    expect(find.text('2 tomatoes'), findsOneWidget);
+
+    // Scroll to the cooking section.
+    // The heading in main.dart is "Let's cook!".
+    final cookingHeading = find.textContaining('cook!');
+
+    await tester.scrollUntilVisible(
+      cookingHeading,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(cookingHeading, findsOneWidget);
+
+    // Verify the first numbered instruction.
+    final firstStep = find.text(
+      'Boil pasta in salted water until tender.',
+    );
+
+    await tester.ensureVisible(firstStep);
+    await tester.pumpAndSettle();
+
+    expect(firstStep, findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+
+    // Scroll through the actual instructions to the final step.
+    final lastStep = find.text(
+      'Toss with pasta and finish with fresh basil.',
+    );
+
+    await tester.scrollUntilVisible(
+      lastStep,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(lastStep, findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
+
+    // The disclosure must also be visible on the detail page.
+    final disclosure = find.text(
+      'Sample data — API not connected',
+    );
+
+    await tester.ensureVisible(disclosure);
+    await tester.pumpAndSettle();
+
+    expect(disclosure, findsOneWidget);
+
+    // Navigate back and confirm the home page is restored.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(DetailPage), findsNothing);
+    expect(find.text('Explore recipes  (1)'), findsOneWidget);
+  });
+}

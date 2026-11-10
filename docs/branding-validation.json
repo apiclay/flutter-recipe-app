@@ -1,0 +1,10 @@
+{
+  "app": "Pantry",
+  "android_debug_arm64_build": "passed",
+  "compiled_application_label": "Pantry",
+  "compiled_adaptive_launcher_resource": "res/mipmap-anydpi-v26/ic_launcher.xml",
+  "apk_sha256": "7d6a3364a59d2791852e5a644c7d877c2845f85cede3a15230b5bc67d66110b7",
+  "visual_review": "Generated icon and cover inspected. Installed launcher verification pending because emulator startup was blocked by insufficient host disk space.",
+  "artwork_method": "Built-in image generation; FFmpeg size exports",
+  "source_archive_includes_gradle_wrapper": true
+}

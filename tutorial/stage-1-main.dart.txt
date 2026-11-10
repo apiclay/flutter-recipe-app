@@ -1,0 +1,343 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(const PantryApp());
+
+const forest = Color(0xFF214D3B);
+const cream = Color(0xFFFFF9F0);
+const coral = Color(0xFFE97760);
+
+class Recipe {
+  final String title, emoji, category, time, description;
+  final List<String> ingredients, steps;
+  const Recipe(this.title, this.emoji, this.category, this.time,
+      this.description, this.ingredients, this.steps);
+}
+
+const recipes = [
+  Recipe(
+    'Creamy Tomato Pasta', '🍝', 'Dinner', '25 min',
+    'A cozy bowl of creamy, tomato-rich goodness.',
+    ['200g pasta', '2 tomatoes', '2 garlic cloves',
+     '100ml cream', '1 tbsp olive oil', 'Fresh basil'],
+    ['Boil pasta in salted water until tender.',
+     'Heat olive oil and sauté minced garlic.',
+     'Add chopped tomatoes and simmer for 8 minutes.',
+     'Stir in cream and season to taste.',
+     'Toss with pasta and finish with fresh basil.'],
+  ),
+  Recipe(
+    'Avocado Toast', '🥑', 'Breakfast', '10 min',
+    'Fresh, crunchy and ready in minutes.',
+    ['2 slices sourdough', '1 ripe avocado',
+     '1 lemon', 'Chili flakes', 'Salt and pepper'],
+    ['Toast the bread until golden and crisp.',
+     'Mash avocado with a squeeze of lemon.',
+     'Season with salt, pepper and chili flakes.',
+     'Spread on toast and serve immediately.'],
+  ),
+  Recipe(
+    'Rainbow Veggie Bowl', '🥗', 'Lunch', '20 min',
+    'A colorful bowl packed with fresh vegetables.',
+    ['1 cup cooked rice', '1 carrot', '1 cucumber',
+     '1/2 cup chickpeas', '1 tbsp olive oil', '1 lemon'],
+    ['Prepare the rice and let it cool slightly.',
+     'Slice the carrot and cucumber.',
+     'Rinse and drain the chickpeas.',
+     'Arrange everything over the rice.',
+     'Drizzle with olive oil and lemon juice.'],
+  ),
+];
+
+class PantryApp extends StatelessWidget {
+  const PantryApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Pantry',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        scaffoldBackgroundColor: cream,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: forest,
+          primary: forest,
+          secondary: coral,
+          surface: cream,
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: cream,
+          foregroundColor: forest,
+        ),
+      ),
+      home: const HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  String query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final results = recipes.where((recipe) {
+      final text = '${recipe.title} ${recipe.category} '
+          '${recipe.ingredients.join(' ')}'.toLowerCase();
+      return text.contains(query.trim().toLowerCase());
+    }).toList();
+
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(22),
+          children: [
+            const Row(
+              children: [
+                Icon(Icons.spa_rounded, color: forest, size: 30),
+                SizedBox(width: 8),
+                Text('pantry.',
+                    style: TextStyle(fontSize: 30,
+                        fontWeight: FontWeight.w900, color: forest)),
+                Spacer(),
+                CircleAvatar(
+                  backgroundColor: Color(0xFFFCE6D8),
+                  child: Icon(Icons.restaurant_menu, color: coral),
+                ),
+              ],
+            ),
+            const SizedBox(height: 30),
+            const Text('What are we\ncooking today?',
+                style: TextStyle(fontSize: 35, height: 1.15,
+                    fontWeight: FontWeight.bold, color: forest)),
+            const SizedBox(height: 10),
+            const Text('Simple ingredients. Delicious moments.',
+                style: TextStyle(color: Colors.black54)),
+            const SizedBox(height: 24),
+            TextField(
+              key: const Key('recipeSearch'),
+              onChanged: (value) => setState(() => query = value),
+              decoration: InputDecoration(
+                hintText: 'Search recipes or ingredients',
+                prefixIcon: const Icon(Icons.search, color: forest),
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: forest,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: const Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('FRESH IDEAS',
+                            style: TextStyle(color: Color(0xFFFFC4A9),
+                                fontSize: 11, letterSpacing: 2)),
+                        SizedBox(height: 8),
+                        Text('Good food,\ngood mood.',
+                            style: TextStyle(color: Colors.white,
+                                fontSize: 23, fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                  ),
+                  Text('🥕', style: TextStyle(fontSize: 66)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 28),
+            Text('Explore recipes  (${results.length})',
+                style: const TextStyle(fontSize: 21,
+                    fontWeight: FontWeight.bold, color: forest)),
+            const SizedBox(height: 14),
+            if (results.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Text('No recipes found. Try another ingredient.'),
+              ),
+            for (final recipe in results)
+              RecipeCard(recipe: recipe),
+            const SizedBox(height: 18),
+            const Center(
+              child: Text('Sample data — API not connected',
+                  style: TextStyle(color: Colors.black45, fontSize: 12)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class RecipeCard extends StatelessWidget {
+  final Recipe recipe;
+  const RecipeCard({super.key, required this.recipe});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 14),
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: InkWell(
+        key: Key('recipe_${recipe.title}'),
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => DetailPage(recipe: recipe),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                width: 82,
+                height: 88,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF0E4),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Text(recipe.emoji,
+                    style: const TextStyle(fontSize: 43)),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(recipe.category.toUpperCase(),
+                        style: const TextStyle(
+                            color: coral, fontSize: 11,
+                            fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 5),
+                    Text(recipe.title,
+                        style: const TextStyle(
+                            color: forest, fontSize: 17,
+                            fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 7),
+                    Row(
+                      children: [
+                        const Icon(Icons.schedule,
+                            size: 15, color: Colors.black45),
+                        const SizedBox(width: 4),
+                        Text(recipe.time,
+                            style: const TextStyle(color: Colors.black54)),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: forest),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class DetailPage extends StatelessWidget {
+  final Recipe recipe;
+  const DetailPage({super.key, required this.recipe});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Recipe details')),
+      body: ListView(
+        padding: const EdgeInsets.all(22),
+        children: [
+          Container(
+            height: 175,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFEBDD),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Text(recipe.emoji,
+                style: const TextStyle(fontSize: 100)),
+          ),
+          const SizedBox(height: 22),
+          Text(recipe.category.toUpperCase(),
+              style: const TextStyle(color: coral,
+                  fontWeight: FontWeight.bold, letterSpacing: 2)),
+          const SizedBox(height: 8),
+          Text(recipe.title,
+              style: const TextStyle(fontSize: 30,
+                  fontWeight: FontWeight.bold, color: forest)),
+          const SizedBox(height: 8),
+          Text('${recipe.time}  •  ${recipe.description}',
+              style: const TextStyle(color: Colors.black54)),
+          const SizedBox(height: 28),
+          const Text('Ingredients',
+              style: TextStyle(fontSize: 23,
+                  fontWeight: FontWeight.bold, color: forest)),
+          const SizedBox(height: 12),
+          for (final ingredient in recipe.ingredients)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 7),
+              child: Row(
+                children: [
+                  const Icon(Icons.check_circle_outline, color: coral),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(ingredient)),
+                ],
+              ),
+            ),
+          const SizedBox(height: 26),
+          const Text("Let's cook!",
+              style: TextStyle(fontSize: 23,
+                  fontWeight: FontWeight.bold, color: forest)),
+          const SizedBox(height: 14),
+          for (var i = 0; i < recipe.steps.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    radius: 16,
+                    backgroundColor: forest,
+                    child: Text('${i + 1}',
+                        style: const TextStyle(color: Colors.white)),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(child: Padding(
+                    padding: const EdgeInsets.only(top: 5),
+                    child: Text(recipe.steps[i]),
+                  )),
+                ],
+              ),
+            ),
+          const SizedBox(height: 20),
+          const Center(
+            child: Text('Sample data — API not connected',
+                style: TextStyle(color: Colors.black45, fontSize: 12)),
+          ),
+        ],
+      ),
+    );
+  }
+}

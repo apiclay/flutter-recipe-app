@@ -1,0 +1,17 @@
+{
+  "recorded_date": "2026-11-09",
+  "flutter_analyze": "pass",
+  "flutter_widget_tests": 2,
+  "backend_tests": 8,
+  "android_build": "debug arm64 passed",
+  "live_searches": [
+    "pasta: 27577 matches",
+    "paneer: 427 matches"
+  ],
+  "notes": [
+    "Collection returned 2231142 records on 2026-11-09.",
+    "Ingredients and directions opened on Android.",
+    "Publisher intent launched Chrome; the tested Cookstr source did not finish loading. External links may be unavailable.",
+    "API fees and recipe content rights are separate from the MIT source license."
+  ]
+}

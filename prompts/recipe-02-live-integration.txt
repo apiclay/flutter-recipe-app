@@ -1,0 +1,50 @@
+Stage 2: connect Pantry to the actual ApiClay Recipe endpoint. I searched pasta in the real ApiClay.com playground and got HTTP 200, 27,577 matches, and a collection size of 2,231,142. Use this cURL and a reduced real response. Credentials are placeholders; never put tokens in Flutter, GitHub, prompts or logs.
+
+curl -X POST 'https://api.apiclay.com/v1/api/foodrecipe/food/recipe' \
+  -H 'token: YOUR_APICLAY_TOKEN' \
+  -H 'Content-Type: application/json' \
+  -d '{"searches":[{"q":"pasta"}]}'
+
+{
+  "results": [
+    {
+      "found": 27577,
+      "out_of": 2231142,
+      "hits": [
+        {
+          "document": {
+            "id": "2142191",
+            "title": "Pasta",
+            "ingredients_with_measurements": [
+              "12 lb whole wheat penne",
+              "12 lb Italian sausage",
+              "13 lb ground beef",
+              "1 cup green pepper",
+              "1 cup red pepper",
+              "1 cup yellow pepper",
+              "2 cups onions",
+              "1 (28 ounce) jar pasta sauce",
+              "2 garlic cloves",
+              "1 12 cups mozzarella cheese",
+              "13 cup parmesan cheese"
+            ],
+            "directions": [
+              "combine all, bake until cheese melts."
+            ],
+            "link": "http://www.food.com/recipe/pasta-246484"
+          }
+        }
+      ]
+    }
+  ]
+}
+
+This is only the flutter-recipe-app repository. Keep the cream/forest-green/coral UI and recipe detail screen. Replace all sample data with live results. The API provides NO recipe images or preparation times, so use attractive icons and shapes; do not invent photos, times, ratings or nutritional claims. List titles and matching count, open ingredients and numbered directions, and open the original source link externally via url_launcher. Make all fields nullable-safe and handle empty results, loading, search validation, error and retry. Start with no request until the user searches pasta, then paneer.
+
+Flutter uses http:^1.6.0 and url_launcher:^6.3.2. Inject http.Client for tests. API_BASE_URL via String.fromEnvironment defaults to http://127.0.0.1:8787. Android connects using adb reverse tcp:8787 tcp:8787. No app token. Android INTERNET permission in main manifest, cleartext allowed in debug manifest only. Dispose owned clients/controllers. Tests must use visible tap targets and await settling.
+
+Node.js22 backend with NO dependencies. GET /health and /recipes?q=pasta. Bind 127.0.0.1:8787 only. POST ApiClay with {searches:[{q}]}, header token from APICLAY_TOKEN environment. Normalize results[0].hits[*].document to {id,title,ingredients,directions,sourceUrl}; include total and collectionSize. Accept only http/https source URLs, adding https:// if the provider omits scheme. Never expose upstream headers, token or raw errors. Reject empty/over100-character searches, use 30s upstream timeout, 5min cache capped100 entries, 30 upstream calls/hour tutorial budget. Export createApp({token,fetchImpl,now}) for tests. No extra route for weather/news and no CORS needed.
+
+Return complete files with path headings and one fenced code block per file:
+lib/main.dart (aim <300 lines), test/widget_test.dart (search success, detail view, empty/error states with fake http client), server/server.mjs, server/server.test.mjs (real local HTTP listener + fake upstream; request mapping, normalization, errors, token safety, cache), server/package.json (start node --env-file=.env server.mjs, test node --test), server/.env.example (placeholder only), android/app/src/debug/AndroidManifest.xml.
+Then give exact beginner commands: dependencies, tests, private .env setup, backend start, adb reverse, Flutter Android run, stop. Explain expected output. Public source MIT; ApiClay request charges and content terms are separate. Do not call API unlimited free. Never git commit, push or PR.
